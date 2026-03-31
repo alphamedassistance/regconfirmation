@@ -144,6 +144,10 @@
                 iframe.src = embedUrl;
                 iframe.id = 'embedded-link';
                 
+                // SECURITY ADDITION: Iframe Sandbox
+                // Prevents the embedded site from escaping the iframe or running malicious top-level code.
+                iframe.sandbox = "allow-scripts allow-same-origin allow-forms allow-popups";
+                
                 // 3. Apply Class (Determines cropping behavior)
                 iframe.classList.add(iframeClass);
 
@@ -191,7 +195,14 @@
             // --- Event Listeners ---
 
             // 1. Access Button -> Uses Wix Cropping Class
-            accessButton.addEventListener('click', () => {
+            accessButton.addEventListener('click', (e) => {
+                // SECURITY ADDITION: Strict Validation
+                // Prevents users from bypassing the UI by removing the "disabled" HTML attribute.
+                if (!termsCheckbox.checked) {
+                    e.preventDefault();
+                    alert("Security Check: Please agree to the Terms of Service to proceed.");
+                    return; // Stop execution
+                }
                 loadIframe(accessUrl, accessButton, 'wix-crop-iframe');
             });
 
@@ -204,5 +215,4 @@
         });
     </script>
 </body>
-
 </html>
